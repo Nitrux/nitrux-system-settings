@@ -2,7 +2,7 @@
 Type=Application
 Name=Nitrux Package Handler
 Comment=Enforces AppBox and Flatpak usage
-Exec=/usr/local/bin/nx-file-interceptor %f
+Exec=/usr/bin/hcvl -f %f
 Icon=system-software-install
 Terminal=false
 NoDisplay=true
