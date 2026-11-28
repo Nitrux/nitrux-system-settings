@@ -1,3 +1,10 @@
+nitrux-system-settings (0.8.10) nitrux; urgency=medium
+
+  * Reconnect to the last active Wi-Fi profile after resume when the
+    profile has autoconnect enabled.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Sat, 28 Nov 2026 00:00:00 -0600
+
 nitrux-system-settings (0.8.9) nitrux; urgency=medium
 
   * Rename the package handler desktop entry to hcvl.desktop.

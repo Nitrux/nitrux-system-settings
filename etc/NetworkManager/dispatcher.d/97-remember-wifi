@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+
+# SPDX-License-Identifier: BSD-3-Clause
+# Copyright 2026 <Nitrux Latinoamericana S.C. <hello@nxos.org>>
+
+
+[ "$2" = up ] && [ -n "$CONNECTION_UUID" ] || exit 0
+[ "$(nmcli -g GENERAL.TYPE device show "$1")" = wifi ] || exit 0
+
+
+# -- NetworkManager may already have released the device by elogind's pre hook.
+
+state=/run/NetworkManager/nitrux-last-wifi
+printf '%s\n' "$1" "$CONNECTION_UUID" > "$state.tmp" && mv -f "$state.tmp" "$state"

@@ -19,5 +19,31 @@ case "$1" in
     else
       logger -t nm-hook "No connected interfaces — NetworkManager not restarted"
     fi
+
+    state=/run/NetworkManager/nitrux-last-wifi
+    [ -r "$state" ] || exit 0
+    { read -r iface && read -r uuid; } < "$state" || exit 0
+
+    # Let elogind finish waking the session before requesting activation.
+    (
+      export LC_ALL=C
+      attempt=0
+      while [ "$attempt" -lt 15 ]; do
+        sleep 2
+        attempt=$((attempt + 1))
+        status=$(nmcli -g GENERAL.STATE device show "$iface") || continue
+        case "$status" in
+          '30 '*) ;;
+          '10 '*|'20 '*) continue ;;
+          *) exit 0 ;; # NetworkManager already started activation or moved on.
+        esac
+        [ "$(nmcli radio wifi)" = enabled ] || exit 0
+        [ "$(nmcli -g connection.autoconnect connection show uuid "$uuid")" = yes ] || exit 0
+        if nmcli --wait 10 connection up uuid "$uuid" ifname "$iface"; then
+          exit 0
+        fi
+      done
+      logger -t nm-hook "Could not reconnect Wi-Fi profile $uuid on $iface after resume"
+    ) </dev/null >/dev/null 2>&1 &
     ;;
 esac
