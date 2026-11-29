@@ -1,3 +1,9 @@
+nitrux-system-settings (0.8.11) nitrux; urgency=medium
+
+  * Move the HCVL file handler desktop entry to hcvl-framework.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Sun, 29 Nov 2026 02:45:00 -0500
+
 nitrux-system-settings (0.8.10) nitrux; urgency=medium
 
   * Reconnect to the last active Wi-Fi profile after resume when the
