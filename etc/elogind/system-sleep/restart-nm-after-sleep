@@ -34,8 +34,8 @@ case "$1" in
         status=$(nmcli -g GENERAL.STATE device show "$iface") || continue
         case "$status" in
           '30 '*) ;;
-          '10 '*|'20 '*) continue ;;
-          *) exit 0 ;; # NetworkManager already started activation or moved on.
+          '100 '*) exit 0 ;; # Connected, including to another profile.
+          *) continue ;; # Wait for activation or teardown to finish.
         esac
         [ "$(nmcli radio wifi)" = enabled ] || exit 0
         [ "$(nmcli -g connection.autoconnect connection show uuid "$uuid")" = yes ] || exit 0

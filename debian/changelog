@@ -1,3 +1,10 @@
+nitrux-system-settings (0.8.12) nitrux; urgency=medium
+
+  * Wait for Wi-Fi activation to finish after resume and retry when
+    authentication fails and the interface returns to disconnected.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Tue, 15 Dec 2026 20:19:23 -0600
+
 nitrux-system-settings (0.8.11) nitrux; urgency=medium
 
   * Move the HCVL file handler desktop entry to hcvl-framework.
