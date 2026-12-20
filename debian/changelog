@@ -1,3 +1,22 @@
+nitrux-system-settings (0.8.14) nitrux; urgency=medium
+
+  * Set swappiness to 80 and limit swap readahead to one page for Zswap.
+  * Load BBR and FQ and select them as network defaults.
+  * Use madvise for transparent huge pages and defer+madvise for defrag.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Sun, 20 Dec 2026 03:14:24 -0600
+
+nitrux-system-settings (0.8.13) nitrux; urgency=medium
+
+  * Adjust memory reclaim and OOM selection and raise inotify limits.
+  * Restrict kernel log access and unsafe file operations, enable split
+    lock mitigation, and correct the NMI watchdog key.
+  * Drop the timer migration and core dump path overrides.
+  * Adjust socket buffers, TCP defaults and source routing protections
+    and stop disabling IPv6 router advertisements.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Sun, 20 Dec 2026 03:08:05 -0600
+
 nitrux-system-settings (0.8.12) nitrux; urgency=medium
 
   * Wait for Wi-Fi activation to finish after resume and retry when

@@ -15,8 +15,9 @@ start() {
 	fi
 
 	ebegin "Applying Transparent Huge Page settings"
-	echo "always" > "${thp_path}/enabled"
-	echo "0" > "${thp_path}/khugepaged/defrag"
+	echo "madvise" > "${thp_path}/enabled" &&
+		echo "defer+madvise" > "${thp_path}/defrag" &&
+		echo "0" > "${thp_path}/khugepaged/defrag"
 	eend $? "Failed to apply Transparent Huge Page settings"
 }
 
