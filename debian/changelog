@@ -1,3 +1,11 @@
+nitrux-system-settings (0.8.16) nitrux; urgency=medium
+
+  * Restore the last Wi-Fi connection after suspend as the active desktop
+    user so NetworkManager can retrieve the saved password from the user's
+    secret agent.
+
+ -- Uri Herrera <uri_herrera@nxos.org>  Wed, 23 Dec 2026 15:49:44 -0600
+
 nitrux-system-settings (0.8.15) nitrux; urgency=medium
 
   * Set vdso32=1 in the Intel Xe GRUB entry for Waydroid compatibility.

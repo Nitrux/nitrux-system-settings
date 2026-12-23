@@ -12,17 +12,22 @@ sleep 2
 
 case "$1" in
   post)
-    IFACES=$(nmcli -t -f DEVICE,TYPE,STATE dev | awk -F: '$3=="connected" { print $1 }')
-    if [ -n "$IFACES" ]; then
-      logger -t nm-hook "Interface(s) detected: $IFACES — restarting NetworkManager"
-      rc-service network-manager-openrc restart
+    state=/run/NetworkManager/nitrux-last-wifi
+    if [ -r "$state" ] && { read -r iface && read -r uuid; } < "$state"; then
+      have_wifi=yes
     else
-      logger -t nm-hook "No connected interfaces — NetworkManager not restarted"
+      have_wifi=no
     fi
 
-    state=/run/NetworkManager/nitrux-last-wifi
-    [ -r "$state" ] || exit 0
-    { read -r iface && read -r uuid; } < "$state" || exit 0
+    IFACES=$(nmcli -t -f DEVICE,TYPE,STATE dev | awk -F: '$3=="connected" { print $1 }')
+    if [ "$have_wifi" = yes ] || [ -n "$IFACES" ]; then
+      logger -t nm-hook "Restarting NetworkManager after resume"
+      rc-service network-manager-openrc restart || logger -t nm-hook "NetworkManager restart failed"
+    else
+      logger -t nm-hook "No connected interfaces or saved Wi-Fi profile — NetworkManager not restarted"
+    fi
+
+    [ "$have_wifi" = yes ] || exit 0
 
     # Let elogind finish waking the session before requesting activation.
     (
@@ -37,13 +42,22 @@ case "$1" in
           '100 '*) exit 0 ;; # Connected, including to another profile.
           *) continue ;; # Wait for activation or teardown to finish.
         esac
-        [ "$(nmcli radio wifi)" = enabled ] || exit 0
-        [ "$(nmcli -g connection.autoconnect connection show uuid "$uuid")" = yes ] || exit 0
-        if nmcli --wait 10 connection up uuid "$uuid" ifname "$iface"; then
+        [ "$(nmcli radio wifi)" = enabled ] || continue
+        # Request secrets from the active user's NetworkManager agent.
+        session=$(loginctl show-seat seat0 -p ActiveSession | sed -n 's/^ActiveSession=//p')
+        user=
+        if [ -n "$session" ]; then
+          user=$(loginctl show-session "$session" -p Name | sed -n 's/^Name=//p')
+        fi
+        set -- nmcli --wait 10 connection up uuid "$uuid" ifname "$iface"
+        if [ -n "$user" ]; then
+          set -- runuser -u "$user" -- "$@"
+        fi
+        if "$@"; then
           exit 0
         fi
       done
       logger -t nm-hook "Could not reconnect Wi-Fi profile $uuid on $iface after resume"
-    ) </dev/null >/dev/null 2>&1 &
+    ) </dev/null 2>&1 | logger -t nm-hook &
     ;;
 esac
